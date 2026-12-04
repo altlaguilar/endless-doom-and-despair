@@ -3,8 +3,8 @@ from pygame.locals import *
 
 pygame.init()
 
-screen_width = 1100
-screen_height = int(screen_width * 0.8)
+screen_width = 1400
+screen_height = int(screen_width * 0.6)
 
 screen = pygame.display.set_mode((screen_width, screen_height))
 pygame.display.set_caption("Endless Delivery")
@@ -12,9 +12,16 @@ pygame.display.set_caption("Endless Delivery")
 clock = pygame.time.Clock()
 FPS = 60
 
+tile_size = 70
+
 #Load Images
 bg_img = pygame.image.load('img/Bg.png').convert()
 bg_img = pygame.transform.scale(bg_img, (screen_width, screen_height))
+
+def draw_grid():
+    for col in range(screen_width // tile_size + 1):
+        pygame.draw.line(screen, (255, 255, 255), (col * tile_size, 0), (col * tile_size, 
+    for row in range(screen, (255, 255, 255),)
 
 class Courier(pygame.sprite.Sprite):
     def __init__(self, x, y, scale_down, speed):
@@ -53,7 +60,7 @@ class Courier(pygame.sprite.Sprite):
         if self.rect.bottom > screen_height:
             self.rect.bottom = screen_height
 
-player = Courier(200, 200, 5.5, 5)
+player = Courier(200, 200, 5, 5)
     
 
 run = True
