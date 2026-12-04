@@ -87,36 +87,27 @@ class Courier(pygame.sprite.Sprite):
             self.in_air = True 
 
             #gravity
-            self.vel_y += 1
-            if self.vel_y > 15:
-                self.vel_y = 15
-            dy += self.vel_y
+        self.vel_y += 1
+        if self.vel_y > 15:
+            self.vel_y = 15
+        dy += self.vel_y
 
-            self.in_air = True
-            for tile in tile_list:
-                if tile[1].colliderect(self.rect):
-                    if self.vel_y > 0:
-                        self.rect.bottom = tile[1].top
-                        self.vel_y = 0
-                        self.in_air = False
-                    elif self.vel_y < 0:
-                        self.rect.top = tile[1].bottom
-                        self.vel_y = 0
+        self.in_air = True
 
-            if self.rect.left < 0:
-                self.rect.left = 0
-            if self.rect.right > screen_width:
-                self.rect.right = screen_width
+    
+        self.rect.x += dx
+        for tile in tile_list:
+            if tile [1].colliderect(self_rect):
+                if dx > 0:
+                    self.rect.right = tile[1].left
+                elif dx < 0:
+                    self.rect.left = tile[1].right
 
-        # Keep player inside the screen boundaries
-        if self.rect.left < 0:
-            self.rect.left = 0
-        if self.rect.right > screen_width:
-            self.rect.right = screen_width
-        if self.rect.top < 0:
-            self.rect.top = 0
-        if self.rect.bottom > screen_height:
-            self.rect.bottom = screen_height
+        self.rect.y += dy
+        for tile in tile_list:
+            if tile[1].colliderect(self.rect):
+                if self.vel_y > 0:
+                    
 
 world_data = [
     [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
