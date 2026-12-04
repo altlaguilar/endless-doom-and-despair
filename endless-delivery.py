@@ -69,6 +69,9 @@ class Courier(pygame.sprite.Sprite):
 
         self.vel_y = 0
         self.in_air = True
+        self.jumped = False
+        self.last_jump_time = 0
+        self.jump_cooldown = 250
 
     def update(self, tile_list):
         dx = 0
@@ -82,12 +85,27 @@ class Courier(pygame.sprite.Sprite):
         if keys[pygame.K_RIGHT] or keys[pygame.K_d]:
             dx += self.speed
 
-        if (keys[pygame.K_SPACE] or keys[pygame.K_UP] or keys[pygame.K_w]):
-            self.vel_y = -13
-            self.in_air = True 
+
+        current_time = pygame.time.get_ticks()
+        jump_pressed = keys[pygame.K_SPACE] or keys[pygame.K_UP] or keys[pygame.K_w]
+
+
+        if (jump_pressed 
+            and not self.jumped 
+            and not self.in_air
+            and current_time - self.last_jump_time >= self.jump_cooldown):
+
+            self.vel_y = -20
+            self.in_air = True
+            self.jumped = True
+            self.last_jump_time = current_time
+
+        if not jump_pressed:
+            self.jumped = False
+
 
             #gravity
-        self.vel_y += 1.2
+        self.vel_y += 1
         if self.vel_y > 15:
             self.vel_y = 15
         dy += self.vel_y
@@ -131,10 +149,10 @@ world_data = [
     [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
     [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
     [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
-    [0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,2,1,0,0,0],
-    [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
-    [0,0,0,0,0,0,0,0,1,1,1,0,0,0,0,0,0,0,0,0],
-    [0,0,0,1,2,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
+    [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2],
+    [0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0],
+    [0,0,0,0,0,0,0,1,2,1,0,0,0,0,0,0,0,0,0,0],
+    [0,0,0,1,2,1,0,0,0,0,2,0,0,0,0,0,0,0,0,0],
     [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
     [1,2,2,1,1,2,1,1,1,2,1,1,2,2,1,1,2,1,1,2],
 ]
