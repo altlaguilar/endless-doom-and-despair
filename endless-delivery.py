@@ -67,19 +67,33 @@ class Courier(pygame.sprite.Sprite):
         self.rect.center = (x,y)
         self.speed = speed
 
-    def update(self):
+        self.vel_y = 0
+        self.in_air = True
+
+    def update(self, tile_list):
+        dx = 0
+        dy = 0
         # Check which keys are currently held down
         keys = pygame.key.get_pressed()
 
         # Move using Arrow Keys or WASD
-        if keys[pygame.K_UP] or keys[pygame.K_w]:
-            self.rect.y -= self.speed
-        if keys[pygame.K_DOWN] or keys[pygame.K_s]:
-            self.rect.y += self.speed
         if keys[pygame.K_LEFT] or keys[pygame.K_a]:
-            self.rect.x -= self.speed
+            dx -= self.speed
         if keys[pygame.K_RIGHT] or keys[pygame.K_d]:
-            self.rect.x += self.speed
+            dx += self.speed
+
+        if (keys[pygame.K_SPACE] or keys[pygame.K_UP] or keys[pygame.K_w])
+            self.vel_y = -18
+            self.in_air = True 
+
+            #gravity
+            self.vel_y += 1
+            if self.vel_y > 15:
+                self.vel_y = 15
+            dy += self.vel_y
+
+            self.in_air = True
+            for tile
 
         # Keep player inside the screen boundaries
         if self.rect.left < 0:
