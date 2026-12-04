@@ -24,7 +24,13 @@ def draw_grid():
     for row in range(screen_height // tile_size + 1):
         pygame.draw.line(screen, (255, 255, 255),(0, row * tile_size), (screen_width, row * tile_size))
 
+class World:
+    def __init__(self,data):
+        self.title_list = []
+        #Replace with platform tile later
 
+        platform_surf = pygame.Surface((tile_size, tile_size))
+        platform_surf.fill((139, 69, 19))
 
 class Courier(pygame.sprite.Sprite):
     def __init__(self, x, y, scale_down, speed):
