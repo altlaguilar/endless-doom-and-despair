@@ -103,64 +103,81 @@ class Courier(pygame.sprite.Sprite):
             self.counter += 1
             self.direction = 1
 
+        if not (keys[pygame.K_LEFT] or keys[pygame.K_a] or keys[pygame.K_RIGHT] or keys[pygame.K_d]):
+            self.counter = 0
+            self.index = 0
+            if self.direction == 1:
+                self.image = self.images_right[self.index]
+            else:
+            self.image = self.images_left[self.index]
+
+        if self.counter > walk_cooldown:
+            self.counter = 0
+            self.index += 1
+        if self.direction >= len (self.images_right):
+            self.index = 0
+        if self.direction == 1:
+            self.image = self.images_right[self.index]
+        else:
+            self.image = self.images_left[self.index]\
         
 
 
-        current_time = pygame.time.get_ticks()
-        jump_pressed = keys[pygame.K_SPACE] or keys[pygame.K_UP] or keys[pygame.K_w]
+    current_time = pygame.time.get_ticks()
+    jump_pressed = keys[pygame.K_SPACE] or keys[pygame.K_UP] or keys[pygame.K_w]
 
 
-        if (jump_pressed 
-            and not self.jumped 
-            and not self.in_air
-            and current_time - self.last_jump_time >= self.jump_cooldown):
+    if (jump_pressed 
+        and not self.jumped 
+        and not self.in_air
+        and current_time - self.last_jump_time >= self.jump_cooldown):
 
-            self.vel_y = -20
-            self.in_air = True
-            self.jumped = True
-            self.last_jump_time = current_time
+        self.vel_y = -20
+        self.in_air = True
+        self.jumped = True
+        self.last_jump_time = current_time
 
-        if not jump_pressed:
-            self.jumped = False
+    if not jump_pressed:
+        self.jumped = False
 
 
             #gravity
-        self.vel_y += 1
-        if self.vel_y > 15:
-            self.vel_y = 15
-        dy += self.vel_y
+    self.vel_y += 1
+    if self.vel_y > 15:
+        self.vel_y = 15
+    dy += self.vel_y
 
-        self.in_air = True
+    self.in_air = True
 
     
-        self.rect.x += dx
-        for tile in tile_list:
-            if tile [1].colliderect(self.rect):
-                if dx > 0:
-                    self.rect.right = tile[1].left
-                elif dx < 0:
-                    self.rect.left = tile[1].right
+    self.rect.x += dx
+    for tile in tile_list:
+        if tile [1].colliderect(self.rect):
+            if dx > 0:
+                self.rect.right = tile[1].left
+            elif dx < 0:
+                self.rect.left = tile[1].right
 
-        self.rect.y += dy
-        for tile in tile_list:
-            if tile[1].colliderect(self.rect):
-                if self.vel_y > 0:
-                    self.rect.bottom = tile[1].top
-                    self.vel_y = 0
-                    self.in_air = False
-                elif self.vel_y < 0:
-                    self.rect.top = tile[1].bottom
-                    self.vel_y = 0
+    self.rect.y += dy
+    for tile in tile_list:
+        if tile[1].colliderect(self.rect):
+            if self.vel_y > 0:
+                 self.rect.bottom = tile[1].top
+                 self.vel_y = 0
+                 self.in_air = False
+            elif self.vel_y < 0:
+                 self.rect.top = tile[1].bottom
+                 self.vel_y = 0
 
         #player boundary
-        if self.rect.left < 0:
-            self.rect.left = 0
-        if self.rect.right > screen_width:
-            self.rect.right = screen_width
-        if self.rect.top < 0:
-            self.rect.top = 0
-        if self.rect.bottom > screen_height:
-            self.rect.bottom = screen_height
+    if self.rect.left < 0:
+        self.rect.left = 0
+     if self.rect.right > screen_width:
+         self.rect.right = screen_width
+     if self.rect.top < 0:
+         self.rect.top = 0
+     if self.rect.bottom > screen_height:
+          self.rect.bottom = screen_height
 
 world_data = [
     [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
