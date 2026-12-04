@@ -20,8 +20,11 @@ bg_img = pygame.transform.scale(bg_img, (screen_width, screen_height))
 
 def draw_grid():
     for col in range(screen_width // tile_size + 1):
-        pygame.draw.line(screen, (255, 255, 255), (col * tile_size, 0), (col * tile_size, 
-    for row in range(screen, (255, 255, 255),)
+        pygame.draw.line(screen, (255, 255, 255), (col * tile_size, 0), (col * tile_size, screen_height))
+    for row in range(screen_height // tile_size + 1):
+        pygame.draw.line(screen, (255, 255, 255),(0, row * tile_size), (screen_width, row * tile_size))
+
+
 
 class Courier(pygame.sprite.Sprite):
     def __init__(self, x, y, scale_down, speed):
