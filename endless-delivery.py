@@ -57,12 +57,25 @@ class World:
 class Courier(pygame.sprite.Sprite):
     def __init__(self, x, y, scale_down, speed):
         pygame.sprite.Sprite.__init__(self)
-        img = pygame.image.load('img/Walk/Walk1.png').convert_alpha()
 
-        new_width = img.get_width() // scale_down
-        new_height = img.get_height() // scale_down
+        self.images_right = []
+        self.images_left = []
+        self.index = 0
+        self.counter = 0
 
-        self.image = pygame.transform.scale(img, (new_width, new_height))
+        for num in range(1,4):
+            img_right = pygame.image.load(f'img/Walk/Walk{num.png}').convert_alpha()
+            new_width = img_right.get_width() // scale_down
+            new_height = img_right.get_height() // scale_down
+            img_right = pygame.transform.scale(img_right, (new_width, new_height))
+
+            img_left = pygame.transform.flid(img_right,True, False)
+
+            self.images_right.append(img_right)
+            self.images_left.append(img_left)
+
+        self.direction = 1
+        self.image = self.images_right[self.index]
         self.rect = self.image.get_rect()
         self.rect.center = (x,y)
         self.speed = speed
@@ -76,14 +89,21 @@ class Courier(pygame.sprite.Sprite):
     def update(self, tile_list):
         dx = 0
         dy = 0
+        walk_cooldown = 5
         # Check which keys are currently held down
         keys = pygame.key.get_pressed()
 
         # Move using Arrow Keys or WASD
         if keys[pygame.K_LEFT] or keys[pygame.K_a]:
             dx -= self.speed
+            self.counter += 1
+            self.direction = 1
         if keys[pygame.K_RIGHT] or keys[pygame.K_d]:
             dx += self.speed
+            self.counter += 1
+            self.direction = 1
+
+        
 
 
         current_time = pygame.time.get_ticks()
