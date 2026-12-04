@@ -82,7 +82,7 @@ class Courier(pygame.sprite.Sprite):
         if keys[pygame.K_RIGHT] or keys[pygame.K_d]:
             dx += self.speed
 
-        if (keys[pygame.K_SPACE] or keys[pygame.K_UP] or keys[pygame.K_w])
+        if (keys[pygame.K_SPACE] or keys[pygame.K_UP] or keys[pygame.K_w]):
             self.vel_y = -18
             self.in_air = True 
 
@@ -93,7 +93,20 @@ class Courier(pygame.sprite.Sprite):
             dy += self.vel_y
 
             self.in_air = True
-            for tile
+            for tile in tile_list:
+                if tile[1].colliderect(self.rect):
+                    if self.vel_y > 0:
+                        self.rect.bottom = tile[1].top
+                        self.vel_y = 0
+                        self.in_air = False
+                    elif self.vel_y < 0:
+                        self.rect.top = tile[1].bottom
+                        self.vel_y = 0
+
+            if self.rect.left < 0:
+                self.rect.left = 0
+            if self.rect.right > screen_width:
+                self.rect.right = screen_width
 
         # Keep player inside the screen boundaries
         if self.rect.left < 0:
@@ -121,7 +134,6 @@ world_data = [
 ]
 
 world = World(world_data)
-
 player = Courier(2 * tile_size, 9 * tile_size, 5, 5)
     
 
@@ -129,7 +141,7 @@ run = True
 while run:
     clock.tick(FPS)
 #Update Player Position
-    player.update()
+    player.update(world.tile_list)
 #Drawing BG
     screen.blit(bg_img, (0,0))
     world.draw()
