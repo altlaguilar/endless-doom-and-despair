@@ -63,13 +63,13 @@ class Courier(pygame.sprite.Sprite):
         self.index = 0
         self.counter = 0
 
-        for num in range(1,4):
-            img_right = pygame.image.load(f'img/Walk/Walk{num.png}').convert_alpha()
+        for num in range(1, 4):
+            img_right = pygame.image.load(f'img/Walk/Walk{num}.png').convert_alpha()
             new_width = img_right.get_width() // scale_down
             new_height = img_right.get_height() // scale_down
             img_right = pygame.transform.scale(img_right, (new_width, new_height))
 
-            img_left = pygame.transform.flid(img_right,True, False)
+            img_left = pygame.transform.flip(img_right, True, False)
 
             self.images_right.append(img_right)
             self.images_left.append(img_left)
@@ -77,7 +77,7 @@ class Courier(pygame.sprite.Sprite):
         self.direction = 1
         self.image = self.images_right[self.index]
         self.rect = self.image.get_rect()
-        self.rect.center = (x,y)
+        self.rect.center = (x, y)
         self.speed = speed
 
         self.vel_y = 0
@@ -89,95 +89,95 @@ class Courier(pygame.sprite.Sprite):
     def update(self, tile_list):
         dx = 0
         dy = 0
-        walk_cooldown = 5
-        # Check which keys are currently held down
+        walk_cooldown = 10
         keys = pygame.key.get_pressed()
 
         # Move using Arrow Keys or WASD
         if keys[pygame.K_LEFT] or keys[pygame.K_a]:
             dx -= self.speed
             self.counter += 1
-            self.direction = 1
+            self.direction = -1
         if keys[pygame.K_RIGHT] or keys[pygame.K_d]:
             dx += self.speed
             self.counter += 1
             self.direction = 1
 
+        
         if not (keys[pygame.K_LEFT] or keys[pygame.K_a] or keys[pygame.K_RIGHT] or keys[pygame.K_d]):
             self.counter = 0
             self.index = 0
             if self.direction == 1:
                 self.image = self.images_right[self.index]
             else:
-            self.image = self.images_left[self.index]
+                self.image = self.images_left[self.index]
 
+        # Cycle through walk animation frames
         if self.counter > walk_cooldown:
             self.counter = 0
             self.index += 1
-        if self.direction >= len (self.images_right):
-            self.index = 0
-        if self.direction == 1:
-            self.image = self.images_right[self.index]
-        else:
-            self.image = self.images_left[self.index]\
-        
+            if self.index >= len(self.images_right):
+                self.index = 0
+            if self.direction == 1:
+                self.image = self.images_right[self.index]
+            else:
+                self.image = self.images_left[self.index]
 
+        # Jump with cooldown and single-press check
+        current_time = pygame.time.get_ticks()
+        jump_pressed = keys[pygame.K_SPACE] or keys[pygame.K_UP] or keys[pygame.K_w]
 
-    current_time = pygame.time.get_ticks()
-    jump_pressed = keys[pygame.K_SPACE] or keys[pygame.K_UP] or keys[pygame.K_w]
+        if (
+            jump_pressed
+            and not self.jumped
+            and not self.in_air
+            and current_time - self.last_jump_time >= self.jump_cooldown
+        ):
+            self.vel_y = -20
+            self.in_air = True
+            self.jumped = True
+            self.last_jump_time = current_time
 
+        if not jump_pressed:
+            self.jumped = False
 
-    if (jump_pressed 
-        and not self.jumped 
-        and not self.in_air
-        and current_time - self.last_jump_time >= self.jump_cooldown):
+        # Gravity
+        self.vel_y += 1
+        if self.vel_y > 15:
+            self.vel_y = 15
+        dy += self.vel_y
 
-        self.vel_y = -20
         self.in_air = True
-        self.jumped = True
-        self.last_jump_time = current_time
 
-    if not jump_pressed:
-        self.jumped = False
+        # Horizontal collisions
+        self.rect.x += dx
+        for tile in tile_list:
+            if tile[1].colliderect(self.rect):
+                if dx > 0:
+                    self.rect.right = tile[1].left
+                elif dx < 0:
+                    self.rect.left = tile[1].right
 
+        # Vertical collisions
+        self.rect.y += dy
+        for tile in tile_list:
+            if tile[1].colliderect(self.rect):
+                if self.vel_y > 0:
+                    self.rect.bottom = tile[1].top
+                    self.vel_y = 0
+                    self.in_air = False
+                elif self.vel_y < 0:
+                    self.rect.top = tile[1].bottom
+                    self.vel_y = 0
 
-            #gravity
-    self.vel_y += 1
-    if self.vel_y > 15:
-        self.vel_y = 15
-    dy += self.vel_y
-
-    self.in_air = True
-
-    
-    self.rect.x += dx
-    for tile in tile_list:
-        if tile [1].colliderect(self.rect):
-            if dx > 0:
-                self.rect.right = tile[1].left
-            elif dx < 0:
-                self.rect.left = tile[1].right
-
-    self.rect.y += dy
-    for tile in tile_list:
-        if tile[1].colliderect(self.rect):
-            if self.vel_y > 0:
-                 self.rect.bottom = tile[1].top
-                 self.vel_y = 0
-                 self.in_air = False
-            elif self.vel_y < 0:
-                 self.rect.top = tile[1].bottom
-                 self.vel_y = 0
-
-        #player boundary
-    if self.rect.left < 0:
-        self.rect.left = 0
-     if self.rect.right > screen_width:
-         self.rect.right = screen_width
-     if self.rect.top < 0:
-         self.rect.top = 0
-     if self.rect.bottom > screen_height:
-          self.rect.bottom = screen_height
+        # Player boundary
+        if self.rect.left < 0:
+            self.rect.left = 0
+        if self.rect.right > screen_width:
+            self.rect.right = screen_width
+        if self.rect.top < 0:
+            self.rect.top = 0
+        if self.rect.bottom > screen_height:
+            self.rect.bottom = screen_height
 
 world_data = [
     [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
