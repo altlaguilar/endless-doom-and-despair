@@ -3,20 +3,21 @@ from pygame.locals import *
 
 pygame.init()
 
-screen_width = 1400
-screen_height = int(screen_width * 0.7)
+screen_width = 1100
+screen_height = int(screen_width * 0.8)
 
 screen = pygame.display.set_mode((screen_width, screen_height))
 pygame.display.set_caption("Endless Delivery")
 
-
+clock = pygame.time.Clock()
+FPS = 60
 
 #Load Images
 bg_img = pygame.image.load('img/Bg.png').convert()
 bg_img = pygame.transform.scale(bg_img, (screen_width, screen_height))
 
 class Courier(pygame.sprite.Sprite):
-    def __init__(self, x, y, scale_down):
+    def __init__(self, x, y, scale_down, speed):
         pygame.sprite.Sprite.__init__(self)
         img = pygame.image.load('img/Walk/Walk1.png').convert_alpha()
 
@@ -26,21 +27,49 @@ class Courier(pygame.sprite.Sprite):
         self.image = pygame.transform.scale(img, (new_width, new_height))
         self.rect = self.image.get_rect()
         self.rect.center = (x,y)
+        self.speed = speed
 
-player = Courier(200, 200, 4.2)
+    def update(self):
+        # Check which keys are currently held down
+        keys = pygame.key.get_pressed()
+
+        # Move using Arrow Keys or WASD
+        if keys[pygame.K_UP] or keys[pygame.K_w]:
+            self.rect.y -= self.speed
+        if keys[pygame.K_DOWN] or keys[pygame.K_s]:
+            self.rect.y += self.speed
+        if keys[pygame.K_LEFT] or keys[pygame.K_a]:
+            self.rect.x -= self.speed
+        if keys[pygame.K_RIGHT] or keys[pygame.K_d]:
+            self.rect.x += self.speed
+
+        # Keep player inside the screen boundaries
+        if self.rect.left < 0:
+            self.rect.left = 0
+        if self.rect.right > screen_width:
+            self.rect.right = screen_width
+        if self.rect.top < 0:
+            self.rect.top = 0
+        if self.rect.bottom > screen_height:
+            self.rect.bottom = screen_height
+
+player = Courier(200, 200, 5.5, 5)
     
 
 run = True
 while run:
-
+    clock.tick(FPS)
+#Update Player Position
+    player.update()
+#Drawing BG
     screen.blit(bg_img, (0,0))
     screen.blit(player.image, player.rect)
 
     for event in pygame.event.get():
         if event.type == pygame.QUIT:
             run = False
-
-
+            
+    
     pygame.display.update()
 
 pygame.quit()
