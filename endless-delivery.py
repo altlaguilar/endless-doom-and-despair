@@ -26,11 +26,26 @@ def draw_grid():
 
 class World:
     def __init__(self,data):
-        self.title_list = []
+        self.tile_list = []
         #Replace with platform tile later
 
         platform_surf = pygame.Surface((tile_size, tile_size))
-        platform_surf.fill((139, 69, 19))
+        platform_surf.fill((139, 69, 19)) #placeholder block
+
+        for row_index, row in enumerate(data):
+            for col_index, tile in enumerate(row):
+                if tile == 1:
+                    img = pygame.transform.scale(platform_surf, (tile_size, tile_size))
+                    img_rect = img.get_rect()
+                    img_rect.x = col_index * tile_size
+                    img_rect.y = row_index * tile_size
+                    self.tile_list.append((img, img_rect))
+
+    def draw(self):
+        for tile in self.tile_list:
+            screen.blit(tile[0], tile[1])
+
+                    
 
 class Courier(pygame.sprite.Sprite):
     def __init__(self, x, y, scale_down, speed):
@@ -69,7 +84,24 @@ class Courier(pygame.sprite.Sprite):
         if self.rect.bottom > screen_height:
             self.rect.bottom = screen_height
 
-player = Courier(200, 200, 5, 5)
+world_data = [
+    [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
+    [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
+    [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
+    [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
+    [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
+    [0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,0,0,0],
+    [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
+    [0,0,0,0,0,0,0,0,1,1,1,0,0,0,0,0,0,0,0,0],
+    [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
+    [0,0,0,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
+    [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
+    [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],
+]
+
+world = World(world_data)
+
+player = Courier(2 * tile_size, 9 * tile_size, 5, 5)
     
 
 run = True
@@ -79,13 +111,15 @@ while run:
     player.update()
 #Drawing BG
     screen.blit(bg_img, (0,0))
+    world.draw()
     screen.blit(player.image, player.rect)
+    draw_grid() #remove after level is built
 
     for event in pygame.event.get():
         if event.type == pygame.QUIT:
             run = False
             
     
-    pygame.display.update()
+     pygame.display.update()
 
 pygame.quit()
