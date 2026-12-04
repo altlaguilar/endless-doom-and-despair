@@ -29,17 +29,24 @@ class World:
         self.tile_list = []
         #Replace with platform tile later
 
-        platform_surf = pygame.Surface((tile_size, tile_size))
-        platform_surf.fill((139, 69, 19)) #placeholder block
+        dirt_img = pygame.image.load('img/Dirt.png').convert_alpha()
+        grass_img = pygame.image.load('img/Grass.png').convert_alpha()
 
         for row_index, row in enumerate(data):
             for col_index, tile in enumerate(row):
                 if tile == 1:
-                    img = pygame.transform.scale(platform_surf, (tile_size, tile_size))
+                    img = pygame.transform.scale(dirt_img, (tile_size, tile_size))
                     img_rect = img.get_rect()
                     img_rect.x = col_index * tile_size
                     img_rect.y = row_index * tile_size
                     self.tile_list.append((img, img_rect))
+                elif tile == 2:
+                    img = pygame.transform.scale(grass_img, (tile_size, tile_size))
+                    img_rect = img.get_rect()
+                    img_rect.x = col_index * tile_size
+                    img_rect.y = row_index * tile_size
+                    self.tile_list.append((img, img_rect))
+                
 
     def draw(self):
         for tile in self.tile_list:
@@ -92,8 +99,8 @@ world_data = [
     [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
     [0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,0,0,0],
     [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
-    [0,0,0,0,0,0,0,0,1,1,1,0,0,0,0,0,0,0,0,0],
     [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
+    [0,0,0,0,0,0,0,0,1,1,1,0,0,0,0,0,0,0,0,0],
     [0,0,0,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
     [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
     [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],
