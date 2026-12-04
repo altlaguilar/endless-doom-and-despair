@@ -63,7 +63,7 @@ class Courier(pygame.sprite.Sprite):
         self.index = 0
         self.counter = 0
 
-        for num in range(1, 4):
+        for num in range(1, 5):
             img_right = pygame.image.load(f'img/Walk/Walk{num}.png').convert_alpha()
             new_width = img_right.get_width() // scale_down
             new_height = img_right.get_height() // scale_down
@@ -73,6 +73,18 @@ class Courier(pygame.sprite.Sprite):
 
             self.images_right.append(img_right)
             self.images_left.append(img_left)
+
+        self.jump_right = []
+        self.jump_left = []
+
+        for num in range(1,3):
+            jump_img = pygame.image.load(f'img/Jump/Jump2.png').convert_alpha()
+            jump_w = jump_img.get_width() // scale_down
+            jump_h = jump_img.get_height() // scale_down
+            jump_img = pygame.transform.scale(jump_img, (jump_w, jump_h))
+
+            self.jump_right.append(jump_img)
+            self.jump_left.append(pygame.transform.flip(jump_img, True, False))
 
         self.direction = 1
         self.image = self.images_right[self.index]
@@ -89,7 +101,7 @@ class Courier(pygame.sprite.Sprite):
     def update(self, tile_list):
         dx = 0
         dy = 0
-        walk_cooldown = 10
+        walk_cooldown = 8
         keys = pygame.key.get_pressed()
 
         # Move using Arrow Keys or WASD
@@ -169,6 +181,14 @@ class Courier(pygame.sprite.Sprite):
                     self.rect.top = tile[1].bottom
                     self.vel_y = 0
 
+        if self.in_air:
+            jump_frame = 0 if self.vel_y < 0 else 1
+            if self.direction == 1:
+                self.image = self.jump_right[jump_frame]
+            else:
+                self.image = self.jump_left[jump_frame]
+
+
         # Player boundary
         if self.rect.left < 0:
             self.rect.left = 0
@@ -186,7 +206,7 @@ world_data = [
     [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
     [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
     [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
-    [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2],
+    [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,2],
     [0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0],
     [0,0,0,0,0,0,0,1,2,1,0,0,0,0,0,0,0,0,0,0],
     [0,0,0,1,2,1,0,0,0,0,2,0,0,0,0,0,0,0,0,0],
