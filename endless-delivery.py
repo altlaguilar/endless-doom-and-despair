@@ -83,11 +83,11 @@ class Courier(pygame.sprite.Sprite):
             dx += self.speed
 
         if (keys[pygame.K_SPACE] or keys[pygame.K_UP] or keys[pygame.K_w]):
-            self.vel_y = -18
+            self.vel_y = -13
             self.in_air = True 
 
             #gravity
-        self.vel_y += 1
+        self.vel_y += 1.2
         if self.vel_y > 15:
             self.vel_y = 15
         dy += self.vel_y
@@ -97,7 +97,7 @@ class Courier(pygame.sprite.Sprite):
     
         self.rect.x += dx
         for tile in tile_list:
-            if tile [1].colliderect(self_rect):
+            if tile [1].colliderect(self.rect):
                 if dx > 0:
                     self.rect.right = tile[1].left
                 elif dx < 0:
@@ -107,7 +107,22 @@ class Courier(pygame.sprite.Sprite):
         for tile in tile_list:
             if tile[1].colliderect(self.rect):
                 if self.vel_y > 0:
-                    
+                    self.rect.bottom = tile[1].top
+                    self.vel_y = 0
+                    self.in_air = False
+                elif self.vel_y < 0:
+                    self.rect.top = tile[1].bottom
+                    self.vel_y = 0
+
+        #player boundary
+        if self.rect.left < 0:
+            self.rect.left = 0
+        if self.rect.right > screen_width:
+            self.rect.right = screen_width
+        if self.rect.top < 0:
+            self.rect.top = 0
+        if self.rect.bottom > screen_height:
+            self.rect.bottom = screen_height
 
 world_data = [
     [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
@@ -116,7 +131,7 @@ world_data = [
     [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
     [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
     [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
-    [0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,2,1,0,0,0],
+    [0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,2,1,0,0,0],
     [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
     [0,0,0,0,0,0,0,0,1,1,1,0,0,0,0,0,0,0,0,0],
     [0,0,0,1,2,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
@@ -125,7 +140,7 @@ world_data = [
 ]
 
 world = World(world_data)
-player = Courier(2 * tile_size, 9 * tile_size, 5, 5)
+player = Courier(2 * tile_size, 9 * tile_size, 6, 5)
     
 
 run = True
