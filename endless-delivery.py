@@ -33,7 +33,7 @@ class World:
         self.tile_list = []
         self.collectible_rect = None
         self.door_rect = None
-        self.door_unlockedd = False
+        self.door_unlocked = False
         self.level_width = len(data[0]) * tile_size
 
         dirt_img = pygame.image.load('img/Dirt.png').convert_alpha()
@@ -49,7 +49,12 @@ class World:
 #Door Load in img
 
         try:
-            self
+            self.door_img = pygame.image.load('img/Door.png').convert_alpha()
+            self.door_img = pygame.transform.scale(self.door_img, (tile_size, tile_size * 2))
+        except FileNotFoundError:
+            self.door_img = pygame.Surface((tile_size, tile_size * 2))
+            self.door_img.fill((139, 69, 19))  #Brown placeholder
+
         for row_index, row in enumerate(data):
             for col_index, tile in enumerate(row):
                 if tile == 1:
@@ -64,13 +69,28 @@ class World:
                     img_rect.x = col_index * tile_size
                     img_rect.y = row_index * tile_size
                     self.tile_list.append((img, img_rect))
+                elif tile == 3:
+                    # Single collectible
+                    self.collectible_rect = self.collectible_img.get_rect()
+                    self.collectible_rect.x = col_index * tile_size
+                    self.collectible_rect.y = row_index * tile_size
+                elif tile == 4:
+                    # Door (2 tiles tall, anchored to the bottom of the tile)
+                    self.door_rect = self.door_img.get_rect()
+                    self.door_rect.x = col_index * tile_size
+                    self.door_rect.bottom = (row_index + 1) * tile_size
                 
 
     def draw(self, camera_x):
         for tile in self.tile_list:
             screen.blit(tile[0], (tile[1].x - camera_x, tile[1].y))
 
-                    
+        if self.collectible_rect is not None:
+            screen.blit(self.collectible_img, (self.collectible_rect.x - camera_x, self.collectible_rect.y))
+
+        # Draw door only after the collectible is picked up
+        if self.door_unlocked and self.door_rect is not None:
+            screen.blit(self.door_img, (self.door_rect.x - camera_x, self.door_rect.y))
 
 class Courier(pygame.sprite.Sprite):
     def __init__(self, x, y, scale_down, speed):
@@ -236,7 +256,7 @@ world_data = [
     [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
     [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
     [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
-    [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
+    [0,0,0,0,0,0,0,0,3,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,4,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
     [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
     [1,2,2,1,1,2,1,2,2,1,1,1,2,1,1,2,1,1,1,1,2,1,2,1,2,2,1,2,2,1,2,2,2,1,2,1,2,2,1,1,1,2,2,2,1,1,2,1,1,2,1,2,1,1,1,1,1,1,2,2],
 ]
@@ -251,10 +271,29 @@ while run:
 #Update Player Position
     player.update(world.tile_list, world.level_width)
 
+    font = pygame.font.SysFont(None, 40)
+delivered = False
+
+run = True
+while run:
+    clock.tick(FPS)
+
+    #Update Player Position
+    player.update(world.tile_list, world.level_width)
+
+    #collectible
+    if world.collectible_rect is not None and player.rect.colliderect(world.collectible_rect):
+        world.collectible_rect = None
+        world.door_unlocked = True
+
+    #Check unlocked delivery door
+    if world.door_unlocked and world.door_rect is not None and player.rect.colliderect(world.door_rect):
+        delivered = True
+
     camera_x = player.rect.centerx - screen_width // 2
     camera_x = max(0, min(camera_x, world.level_width - screen_width))
 
-#Drawing BG
+    #Bg
     parallax_speed = 0.15
     cycle_width = screen_width * 2
     bg_x = -(camera_x * parallax_speed) % cycle_width
@@ -266,7 +305,16 @@ while run:
 
     world.draw(camera_x)
     screen.blit(player.image, (player.rect.x - camera_x, player.rect.y))
-    draw_grid(camera_x)  #remove after level is built
+    draw_grid(camera_x)
+
+    #Status UI text
+    if delivered:
+        status_text = font.render("Delivery Complete!", True, (50, 220, 50))
+    elif world.door_unlocked:
+        status_text = font.render("Hurry the doctors need this...", True, (255, 255, 255))
+    else:
+        status_text = font.render("Find the package to unlock the drop-off", True, (255, 255, 255))
+    screen.blit(status_text, (20, 20))
 
     for event in pygame.event.get():
         if event.type == pygame.QUIT:
