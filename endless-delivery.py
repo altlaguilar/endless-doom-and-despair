@@ -90,6 +90,13 @@ class World:
                     self.door_rect = self.door_img.get_rect()
                     self.door_rect.x = col_index * tile_size
                     self.door_rect.bottom = (row_index + 1) * tile_size
+                elif tile == 5:
+                # Acid Tile
+                    acid_rect = self.acid_img.get_rect()
+                    acid_rect.x = col_index * tile_size
+                    acid_rect.y = row_index * tile_size
+                    self.acid_rects.append(acid_rect)
+
                 
 
     def draw(self, camera_x):
@@ -102,6 +109,12 @@ class World:
         # Draw door only after the collectible is picked up
         if self.door_unlocked and self.door_rect is not None:
             screen.blit(self.door_img, (self.door_rect.x - camera_x, self.door_rect.y))
+
+        for acid in self.acid_rects:
+            screen.blit(
+                self.acid_img,
+                (acid.x - camera_x, acid.y)
+            )
 
 class Courier(pygame.sprite.Sprite):
     def __init__(self, x, y, scale_down, speed):
@@ -269,7 +282,7 @@ world_data = [
     [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
     [0,0,0,0,0,0,0,0,3,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
     [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,4,0,0,0,0,0,0,4,0,0,0,0],
-    [1,2,2,1,1,2,1,2,2,1,1,1,2,1,1,2,1,1,1,1,2,1,2,1,2,2,1,2,2,1,2,2,2,1,2,1,2,2,1,1,1,2,2,2,1,1,2,1,1,2,1,2,1,1,1],
+    [1,2,2,1,1,2,1,2,2,1,1,1,2,1,1,2,1,1,1,1,2,1,2,1,2,2,1,2,2,1,2,2,2,1,2,1,2,2,1,5,5,5,2,2,1,5,5,1,1,2,1,2,1,1,1],
 ]
 
 world = World(world_data)
@@ -285,6 +298,10 @@ while run:
 
     #Update Player Position
     player.update(world.tile_list, world.level_width)
+
+    for acid in world.acid_rects:
+        if player.rect.colliderect(acid):
+            run = False
 
     #Collectible
     if world.collectible_rect is not None and player.rect.colliderect(world.collectible_rect):
@@ -342,6 +359,15 @@ if delivered:
     pygame.display.flip()
 
     pygame.time.wait(4000)
+
+if not delivered:
+    screen.fill((0,0,0))
+
+    game_over_text = font.render("You Are Dead", True, (255, 0, 0))
+    text_rect = game_over_text.get_rect(
+        center = (screen_width // 2, screen_height // 2)
+    )
+
 
 
 pygame.quit()
