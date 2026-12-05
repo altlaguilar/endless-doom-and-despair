@@ -12,22 +12,26 @@ pygame.display.set_caption("Endless Delivery")
 clock = pygame.time.Clock()
 FPS = 60
 
-tile_size = 70
+tile_size = 35
 
 #Load Images
 bg_img = pygame.image.load('img/Bg.png').convert()
 bg_img = pygame.transform.scale(bg_img, (screen_width, screen_height))
 
-def draw_grid():
-    for col in range(screen_width // tile_size + 1):
-        pygame.draw.line(screen, (255, 255, 255), (col * tile_size, 0), (col * tile_size, screen_height))
+def draw_grid(camera_x):
+    start_col = int(camera_x // tile_size)
+    end_col = int((camera_x + screen_width) // tile_size) + 1
+    for col in range(start_col, end_col + 1):
+        x = col * tile_size - camera_x
+        pygame.draw.line(screen, (255, 255, 255), (x, 0), (x, screen_height))
     for row in range(screen_height // tile_size + 1):
-        pygame.draw.line(screen, (255, 255, 255),(0, row * tile_size), (screen_width, row * tile_size))
+        pygame.draw.line(screen, (255, 255, 255), (0, row * tile_size), (screen_width, row * tile_size))
 
 class World:
     def __init__(self,data):
         self.tile_list = []
         #Replace with platform tile later
+        self.level_width = len(data[0]) * tile_size
 
         dirt_img = pygame.image.load('img/Dirt.png').convert_alpha()
         grass_img = pygame.image.load('img/Grass.png').convert_alpha()
@@ -48,9 +52,9 @@ class World:
                     self.tile_list.append((img, img_rect))
                 
 
-    def draw(self):
+    def draw(self, camera_x):
         for tile in self.tile_list:
-            screen.blit(tile[0], tile[1])
+            screen.blit(tile[0], (tile[1].x - camera_x, tile[1].y))
 
                     
 
@@ -77,15 +81,13 @@ class Courier(pygame.sprite.Sprite):
         self.jump_right = []
         self.jump_left = []
 
-        for num in range(1,3):
-            jump_img = pygame.image.load(f'img/Jump/Jump2.png').convert_alpha()
-            jump_w = jump_img.get_width() // scale_down
-            jump_h = jump_img.get_height() // scale_down
-            jump_img = pygame.transform.scale(jump_img, (jump_w, jump_h))
+        jump_img = pygame.image.load(f'img/Jump/Jump2.png').convert_alpha()
+        jump_w = jump_img.get_width() // scale_down
+        jump_h = jump_img.get_height() // scale_down
 
-            self.jump_right.append(jump_img)
-            self.jump_left.append(pygame.transform.flip(jump_img, True, False))
-
+        self.jump_right = pygame.transform.scale(jump_img, (jump_w, jump_h))
+        self.jump_left = pygame.transform.flip(self.jump_right, True, False)
+        
         self.direction = 1
         self.image = self.images_right[self.index]
         self.rect = self.image.get_rect()
@@ -98,7 +100,7 @@ class Courier(pygame.sprite.Sprite):
         self.last_jump_time = 0
         self.jump_cooldown = 250
 
-    def update(self, tile_list):
+    def update(self, tile_list, level_width):
         dx = 0
         dy = 0
         walk_cooldown = 8
@@ -144,7 +146,7 @@ class Courier(pygame.sprite.Sprite):
             and not self.in_air
             and current_time - self.last_jump_time >= self.jump_cooldown
         ):
-            self.vel_y = -20
+            self.vel_y = -16
             self.in_air = True
             self.jumped = True
             self.last_jump_time = current_time
@@ -182,52 +184,67 @@ class Courier(pygame.sprite.Sprite):
                     self.vel_y = 0
 
         if self.in_air:
-            jump_frame = 0 if self.vel_y < 0 else 1
             if self.direction == 1:
-                self.image = self.jump_right[jump_frame]
+                self.image = self.jump_right
             else:
-                self.image = self.jump_left[jump_frame]
+                self.image = self.jump_left
 
 
         # Player boundary
         if self.rect.left < 0:
             self.rect.left = 0
-        if self.rect.right > screen_width:
-            self.rect.right = screen_width
+        if self.rect.right > level_width:
+           self.rect.right = level_width
         if self.rect.top < 0:
-            self.rect.top = 0
+           self.rect.top = 0
         if self.rect.bottom > screen_height:
             self.rect.bottom = screen_height
 
 world_data = [
-    [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
-    [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
-    [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
-    [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
-    [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
-    [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
-    [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,2],
-    [0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0],
-    [0,0,0,0,0,0,0,1,2,1,0,0,0,0,0,0,0,0,0,0],
-    [0,0,0,1,2,1,0,0,0,0,2,0,0,0,0,0,0,0,0,0],
-    [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
-    [1,2,2,1,1,2,1,1,1,2,1,1,2,2,1,1,2,1,1,2],
+    [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
+    [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
+    [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
+    [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
+    [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
+    [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
+    [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
+    [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
+    [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
+    [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
+    [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
+    [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
+    [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
+    [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
+    [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
+    [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
+    [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
+    [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
+    [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
+    [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
+    [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
+    [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
+    [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
+    [1,2,2,1,1,2,1,2,2,1,1,1,2,1,1,2,1,1,1,1,2,1,2,1,2,2,1,2,2,1,2,2,2,1,2,1,2,2,1,1,1,2,2,2,1,1,2,1,1,2,1,2,1,1,1,1,1,1,2,2],
 ]
 
 world = World(world_data)
-player = Courier(2 * tile_size, 9 * tile_size, 6, 5)
+player = Courier(4 * tile_size, 20 * tile_size, 5.5, 5)
     
 
 run = True
 while run:
     clock.tick(FPS)
 #Update Player Position
-    player.update(world.tile_list)
+    player.update(world.tile_list, world.level_width)
+
+    camera_x = player.rect.centerx - screen_width // 2
+    camera_x = max(0, min(camera_x, world.level_width - screen_width))
+
 #Drawing BG
     screen.blit(bg_img, (0,0))
-    world.draw()
+    world.draw(camera_x)
     screen.blit(player.image, player.rect)
-    draw_grid() #remove after level is built
+   
 
     for event in pygame.event.get():
         if event.type == pygame.QUIT:
