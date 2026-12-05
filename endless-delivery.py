@@ -241,7 +241,10 @@ while run:
     camera_x = max(0, min(camera_x, world.level_width - screen_width))
 
 #Drawing BG
-    screen.blit(bg_img, (0,0))
+    parallax_speed = 0.045
+    bg_x = -(camera_x * parallax_speed) % screen_width
+    screen.blit(bg_img, (bg_x - screen_width, 0))
+    screen.blit(bg_img, (bg_x, 0))
     world.draw(camera_x)
     screen.blit(player.image, player.rect)
    
