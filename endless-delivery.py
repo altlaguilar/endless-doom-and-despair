@@ -31,12 +31,25 @@ def draw_grid(camera_x):
 class World:
     def __init__(self,data):
         self.tile_list = []
-        #Replace with platform tile later
+        self.collectible_rect = None
+        self.door_rect = None
+        self.door_unlockedd = False
         self.level_width = len(data[0]) * tile_size
 
         dirt_img = pygame.image.load('img/Dirt.png').convert_alpha()
         grass_img = pygame.image.load('img/Grass.png').convert_alpha()
 
+#Cure load in imf
+        try:
+            self.collectible_img = pygame.image.load('img/Cure.png').convert_alpha()
+            self.collectible_img = pygame.transform.scale(self.collectible_img, (tile_size, tile_size))
+        except FileNotFoundError:
+            self.collectible_img = pygame.Surface((tile_size, tile_size))
+            self.collectible_img.fill((255, 215, 0))
+#Door Load in img
+
+        try:
+            self
         for row_index, row in enumerate(data):
             for col_index, tile in enumerate(row):
                 if tile == 1:
