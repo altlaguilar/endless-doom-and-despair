@@ -42,7 +42,7 @@ class World:
 #Cure load in imf
         try:
             self.collectible_img = pygame.image.load('img/Cure.png').convert_alpha()
-            self.collectible_img = pygame.transform.scale(self.collectible_img, (tile_size, tile_size))
+            self.collectible_img = pygame.transform.scale(self.collectible_img, (50, 50))
         except FileNotFoundError:
             self.collectible_img = pygame.Surface((tile_size, tile_size))
             self.collectible_img.fill((255, 215, 0))
@@ -62,7 +62,7 @@ class World:
             )
         except FileNotFoundError:
             self.acid_img = pygame.Surface((tile_size, tile_size))
-            self.acid_img.fill((o, 255, 0))
+            self.acid_img.fill((0, 255, 0))
 
         self.acid_rects = []
 
@@ -91,12 +91,10 @@ class World:
                     self.door_rect.x = col_index * tile_size
                     self.door_rect.bottom = (row_index + 1) * tile_size
                 elif tile == 5:
-                # Acid Tile
-                    acid_rect = self.acid_img.get_rect()
-                    acid_rect.x = col_index * tile_size
-                    acid_rect.y = row_index * tile_size
+                    acid_rect = pygame.Rect(
+                    col_index * tile_size,
+                    row_index * tile_size,tile_size, tile_size)
                     self.acid_rects.append(acid_rect)
-
                 
 
     def draw(self, camera_x):
@@ -111,10 +109,7 @@ class World:
             screen.blit(self.door_img, (self.door_rect.x - camera_x, self.door_rect.y))
 
         for acid in self.acid_rects:
-            screen.blit(
-                self.acid_img,
-                (acid.x - camera_x, acid.y)
-            )
+            screen.blit(self.acid_img, (acid.x - camera_x, acid.y))
 
 class Courier(pygame.sprite.Sprite):
     def __init__(self, x, y, scale_down, speed):
@@ -258,6 +253,16 @@ class Courier(pygame.sprite.Sprite):
         if self.rect.bottom > screen_height:
             self.rect.bottom = screen_height
 
+def restart_game():
+    global world, player, delivered, dead
+
+    world = World(world_data)
+    player = Courier(4 * tile_size, 20 * tile_size, 5.5, 5)
+
+    delivered = False
+    dead = False
+
+
 world_data = [
     [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
     [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
@@ -279,10 +284,10 @@ world_data = [
     [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
     [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
     [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
-    [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
     [0,0,0,0,0,0,0,0,3,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
-    [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,4,0,0,0,0,0,0,4,0,0,0,0],
-    [1,2,2,1,1,2,1,2,2,1,1,1,2,1,1,2,1,1,1,1,2,1,2,1,2,2,1,2,2,1,2,2,2,1,2,1,2,2,1,5,5,5,2,2,1,5,5,1,1,2,1,2,1,1,1],
+    [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
+    [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,4,0,0,0,0,0,0,0],
+    [1,2,2,1,1,2,1,2,2,1,1,1,2,1,1,2,1,1,1,1,2,1,2,1,2,2,1,2,2,1,2,2,2,1,2,5,5,5,5,5,5,1,2,2,1,1,2,1,1,2,1,2,1,1,1],
 ]
 
 world = World(world_data)
@@ -291,17 +296,25 @@ player = Courier(4 * tile_size, 20 * tile_size, 5.5, 5)
 
 font = pygame.font.SysFont(None, 40)
 delivered = False
+dead = False
 
-run = True
-while run:
-    clock.tick(FPS)
+game_running = True
+
+while game_running:
+    run = True
+    
+    while run:
+          clock.tick(FPS)
 
     #Update Player Position
     player.update(world.tile_list, world.level_width)
 
+    # Acid collision
     for acid in world.acid_rects:
         if player.rect.colliderect(acid):
-            run = False
+           dead = True
+           run = False
+           break
 
     #Collectible
     if world.collectible_rect is not None and player.rect.colliderect(world.collectible_rect):
@@ -325,6 +338,7 @@ while run:
     screen.blit(bg_img_flip, (bg_x - screen_width, 0))
     screen.blit(bg_img, (bg_x, 0))
     screen.blit(bg_img_flip, (bg_x + screen_width, 0))
+    
 
     world.draw(camera_x)
     screen.blit(player.image, (player.rect.x - camera_x, player.rect.y))
@@ -342,7 +356,8 @@ while run:
 
     for event in pygame.event.get():
         if event.type == pygame.QUIT:
-            run = False
+           run = False
+           game_running = False
 
     pygame.display.update()
 
@@ -350,24 +365,56 @@ while run:
 if delivered:
     screen.fill((0, 0, 0))
 
-    complete_text = font.render("You Are Dismissed (¬ ´ཀ` )¬", True, (50, 220, 50))
+    complete_text = font.render("The Cure is Safe (¬ ´ཀ` )¬",True,(50, 220, 50))
+
     text_rect = complete_text.get_rect(
-        center=(screen_width // 2, screen_height // 2)
-    )
+        center=(screen_width // 2, screen_height // 2))
 
     screen.blit(complete_text, text_rect)
     pygame.display.flip()
-
     pygame.time.wait(4000)
 
-if not delivered:
-    screen.fill((0,0,0))
+# Game Over Screen
+elif dead:
+    screen.fill((0, 0, 0))
 
-    game_over_text = font.render("You Are Dead", True, (255, 0, 0))
+    game_over_text = font.render("You Are Dead (×_×;)）",True,(255, 0, 0))
+
     text_rect = game_over_text.get_rect(
-        center = (screen_width // 2, screen_height // 2)
+        center=(screen_width // 2, screen_height // 2 - 80))
+
+    screen.blit(game_over_text, text_rect)
+
+    # Restart button
+    restart_button = pygame.Rect(screen_width // 2 - 100, screen_height // 2, 200,60)
+
+    pygame.draw.rect(screen, (0, 180, 0), restart_button)
+
+    button_text = font.render("RESTART", True, (255, 255, 255))
+
+    button_text_rect = button_text.get_rect(
+        center=restart_button.center
     )
 
+    screen.blit(button_text, button_text_rect)
 
+    pygame.display.flip()
+
+    waiting = True
+
+    while waiting:
+        for event in pygame.event.get():
+
+            if event.type == pygame.QUIT:
+                waiting = False
+                run = False
+
+            if event.type == pygame.MOUSEBUTTONDOWN:
+                if restart_button.collidepoint(event.pos):
+                    restart_game()
+                    run = True
+                    waiting = False
+
+        clock.tick(60)
 
 pygame.quit()
