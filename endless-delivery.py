@@ -17,6 +17,7 @@ tile_size = 35
 #Load Images
 bg_img = pygame.image.load('img/Bg.png').convert()
 bg_img = pygame.transform.scale(bg_img, (screen_width, screen_height))
+bg_img_flip = pygame.transform.flip(bg_img, True, False)
 
 def draw_grid(camera_x):
     start_col = int(camera_x // tile_size)
@@ -241,19 +242,23 @@ while run:
     camera_x = max(0, min(camera_x, world.level_width - screen_width))
 
 #Drawing BG
-    parallax_speed = 0.045
-    bg_x = -(camera_x * parallax_speed) % screen_width
-    screen.blit(bg_img, (bg_x - screen_width, 0))
+    parallax_speed = 0.15
+    cycle_width = screen_width * 2
+    bg_x = -(camera_x * parallax_speed) % cycle_width
+
+    screen.blit(bg_img, (bg_x - cycle_width, 0))
+    screen.blit(bg_img_flip, (bg_x - screen_width, 0))
     screen.blit(bg_img, (bg_x, 0))
+    screen.blit(bg_img_flip, (bg_x + screen_width, 0))
+
     world.draw(camera_x)
-    screen.blit(player.image, player.rect)
-   
+    screen.blit(player.image, (player.rect.x - camera_x, player.rect.y))
+    draw_grid(camera_x)  #remove after level is built
 
     for event in pygame.event.get():
         if event.type == pygame.QUIT:
             run = False
-            
-    
+
     pygame.display.update()
 
 pygame.quit()
