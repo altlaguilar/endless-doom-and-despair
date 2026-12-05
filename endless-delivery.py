@@ -19,6 +19,10 @@ bg_img = pygame.image.load('img/Bg.png').convert()
 bg_img = pygame.transform.scale(bg_img, (screen_width, screen_height))
 bg_img_flip = pygame.transform.flip(bg_img, True, False)
 
+restart_img = pygame.image.load('img/Button2.png').convert_alpha()
+restart_img = pygame.transform.scale(restart_img, (100, 60))
+restart_rect = restart_img.get_rect()
+
 def draw_grid(camera_x):
     start_col = int(camera_x // tile_size)
     end_col = int((camera_x + screen_width) // tile_size) + 1
@@ -42,7 +46,7 @@ class World:
 #Cure load in imf
         try:
             self.collectible_img = pygame.image.load('img/Cure.png').convert_alpha()
-            self.collectible_img = pygame.transform.scale(self.collectible_img, (50, 50))
+            self.collectible_img = pygame.transform.scale(self.collectible_img, (40, 40))
         except FileNotFoundError:
             self.collectible_img = pygame.Surface((tile_size, tile_size))
             self.collectible_img.fill((255, 215, 0))
@@ -300,106 +304,101 @@ dead = False
 
 game_running = True
 
+game_running = True
+
 while game_running:
+
     run = True
-    
-    while run:
-          clock.tick(FPS)
 
-    #Update Player Position
-    player.update(world.tile_list, world.level_width)
+    while run and game_running:
+        clock.tick(FPS)
 
-    # Acid collision
-    for acid in world.acid_rects:
-        if player.rect.colliderect(acid):
-           dead = True
-           run = False
-           break
+        #Update Player Position
+        player.update(world.tile_list, world.level_width)
 
-    #Collectible
-    if world.collectible_rect is not None and player.rect.colliderect(world.collectible_rect):
-        world.collectible_rect = None
-        world.door_unlocked = True
+        #Acid collision
+        for acid in world.acid_rects:
+            if player.rect.colliderect(acid):
+                dead = True
+                run = False
+                break
 
-    #Check delivery door
-    if world.door_unlocked and world.door_rect is not None and player.rect.colliderect(world.door_rect):
-        delivered = True
-        run = False
+        #Collectible
+        if world.collectible_rect is not None and player.rect.colliderect(world.collectible_rect):
+            world.collectible_rect = None
+            world.door_unlocked = True
 
-    camera_x = player.rect.centerx - screen_width // 2
-    camera_x = max(0, min(camera_x, world.level_width - screen_width))
+        #Check delivery door
+        if world.door_unlocked and world.door_rect is not None and player.rect.colliderect(world.door_rect):
+            delivered = True
+            run = False
 
-    #Bg
-    parallax_speed = 0.15
-    cycle_width = screen_width * 2
-    bg_x = -(camera_x * parallax_speed) % cycle_width
+        
+        camera_x = player.rect.centerx - screen_width // 2
+        camera_x = max(0, min(camera_x, world.level_width - screen_width))
 
-    screen.blit(bg_img, (bg_x - cycle_width, 0))
-    screen.blit(bg_img_flip, (bg_x - screen_width, 0))
-    screen.blit(bg_img, (bg_x, 0))
-    screen.blit(bg_img_flip, (bg_x + screen_width, 0))
-    
+        #Bg
+        parallax_speed = 0.15
+        cycle_width = screen_width * 2
+        bg_x = -(camera_x * parallax_speed) % cycle_width
 
-    world.draw(camera_x)
-    screen.blit(player.image, (player.rect.x - camera_x, player.rect.y))
-    draw_grid(camera_x)
+        screen.blit(bg_img, (bg_x - cycle_width, 0))
+        screen.blit(bg_img_flip, (bg_x - screen_width, 0))
+        screen.blit(bg_img, (bg_x, 0))
+        screen.blit(bg_img_flip, (bg_x + screen_width, 0))
 
-    #Status UI
+        world.draw(camera_x)
+        screen.blit(player.image, (player.rect.x - camera_x, player.rect.y))
+        
+
+        # Status UI
+        if delivered:
+            status_text = font.render("Delivery Complete!", True, (50, 220, 50))
+        elif world.door_unlocked:
+            status_text = font.render("Hurry the doctors need this...", True, (255, 255, 255))
+        else:
+            status_text = font.render("Find the package to unlock the drop-off", True, (255, 255, 255))
+
+        screen.blit(status_text, (20, 20))
+
+        for event in pygame.event.get():
+            if event.type == pygame.QUIT:
+                run = False
+                game_running = False
+
+        pygame.display.update()
+
+    # Only show the end screen if the game is still running
+    if not game_running:
+        break
+
+    #Win screen
     if delivered:
-        status_text = font.render("Delivery Complete!", True, (50, 220, 50))
-    elif world.door_unlocked:
-        status_text = font.render("Hurry the doctors need this...", True, (255, 255, 255))
-    else:
-        status_text = font.render("Find the package to unlock the drop-off", True, (255, 255, 255))
+        screen.fill((0, 0, 0))
 
-    screen.blit(status_text, (20, 20))
+        end_text = font.render("The Cure is Safe (¬ ´ཀ` )¬",True,(50, 220, 50))
 
-    for event in pygame.event.get():
-        if event.type == pygame.QUIT:
-           run = False
-           game_running = False
+    #Game Over screen
+    elif dead:
+        screen.fill((0, 0, 0))
 
-    pygame.display.update()
+        end_text = font.render("You Are Dead (×_×;)",True,(255, 0, 0))
 
-#Level Complete Screen
-if delivered:
-    screen.fill((0, 0, 0))
-
-    complete_text = font.render("The Cure is Safe (¬ ´ཀ` )¬",True,(50, 220, 50))
-
-    text_rect = complete_text.get_rect(
-        center=(screen_width // 2, screen_height // 2))
-
-    screen.blit(complete_text, text_rect)
-    pygame.display.flip()
-    pygame.time.wait(4000)
-
-# Game Over Screen
-elif dead:
-    screen.fill((0, 0, 0))
-
-    game_over_text = font.render("You Are Dead (×_×;)）",True,(255, 0, 0))
-
-    text_rect = game_over_text.get_rect(
-        center=(screen_width // 2, screen_height // 2 - 80))
-
-    screen.blit(game_over_text, text_rect)
-
-    # Restart button
-    restart_button = pygame.Rect(screen_width // 2 - 100, screen_height // 2, 200,60)
-
-    pygame.draw.rect(screen, (0, 180, 0), restart_button)
-
-    button_text = font.render("RESTART", True, (255, 255, 255))
-
-    button_text_rect = button_text.get_rect(
-        center=restart_button.center
+    text_rect = end_text.get_rect(
+        center=(screen_width // 2, screen_height // 2 - 80)
     )
 
-    screen.blit(button_text, button_text_rect)
+    screen.blit(end_text, text_rect)
+
+    # Restart button
+    # Restart PNG button
+    restart_rect.center = (screen_width // 2, screen_height // 2)
+
+    screen.blit(restart_img, restart_rect)
 
     pygame.display.flip()
 
+    # Wait for restart or quit
     waiting = True
 
     while waiting:
@@ -407,12 +406,11 @@ elif dead:
 
             if event.type == pygame.QUIT:
                 waiting = False
-                run = False
+                game_running = False
 
             if event.type == pygame.MOUSEBUTTONDOWN:
-                if restart_button.collidepoint(event.pos):
+                if restart_rect.collidepoint(event.pos):
                     restart_game()
-                    run = True
                     waiting = False
 
         clock.tick(60)
