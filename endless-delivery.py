@@ -367,7 +367,7 @@ world_data = [
     [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
     [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,6,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
     [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
-    [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
+    [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
     [0,0,0,0,0,0,0,0,0,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
     [1,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
     [1,2,1,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
@@ -392,7 +392,7 @@ font = pygame.font.SysFont(None, 40)
 delivered = False
 dead = False
 
-game_running = True
+coins_collected = 0
 
 game_running = True
 
@@ -423,6 +423,13 @@ while game_running:
         if world.collectible_rect is not None and player.rect.colliderect(world.collectible_rect):
             world.collectible_rect = None
             world.door_unlocked = True
+
+        #For Coin Collection
+        for coin in world.coin_rects[:]:
+            if player.rect.colliderect(coin):
+                world.coin_rects.remove(coin)
+                coin_collected += 1
+
 
         #Check delivery door
         if world.door_unlocked and world.door_rect is not None and player.rect.colliderect(world.door_rect):
@@ -465,6 +472,9 @@ while game_running:
             status_text = font.render("Find the green cure additive to unlock the drop-off", True, (255, 255, 255))
 
         screen.blit(status_text, (20, 20))
+
+        coin_text = font.render(f"Coins: {coins_collected}", True, (255, 215, 0))
+        screen.blit(coin_text, (screen_width - 180, 20))
 
         # Events
         for event in pygame.event.get():
