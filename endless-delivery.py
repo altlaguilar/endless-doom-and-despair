@@ -257,11 +257,73 @@ class Courier(pygame.sprite.Sprite):
         if self.rect.bottom > screen_height:
             self.rect.bottom = screen_height
 
+
+class Zombie(pygame.sprite.Sprite):
+    def __init__(self, x, y, scale_down, speed, patrol_distance):
+        pygame.sprite.Sprite.__init__(self)
+
+        self.images_right = []
+        self.images_left = []
+
+        self.index = 0
+        self.counter = 0
+
+        for num in range(1, 5):
+            img = pygame.image.load(f'img/Zombie/Walk/Walk{num}.png').convert_alpha()
+
+            new_width = int(img.get_width() / scale_down)
+            new_height = int(img.get_height() / scale_down)
+
+            img = pygame.transform.scale(img, (new_width, new_height))
+
+            self.images_right.append(img)
+            self.images_left.append(pygame.transform.flip(img, True, False))
+
+        self.direction = 1
+
+        self.image = self.images_right[self.index]
+        self.rect = self.image.get_rect()
+        self.rect.topleft = (x, y)
+
+        self.start_x = x
+        self.patrol_distance = patrol_distance
+        self.speed = speed
+
+    def update(self):
+
+        #Move zombie left and right
+        self.rect.x += self.speed * self.direction
+
+        if self.rect.x >= self.start_x + self.patrol_distance:
+            self.direction = -1
+
+        elif self.rect.x <= self.start_x:
+            self.direction = 1
+
+        #Walking animation
+        self.counter += 1
+
+        if self.counter > 8:
+            self.counter = 0
+            self.index += 1
+
+            if self.index >= len(self.images_right):
+                self.index = 0
+
+        #Face the correct direction
+        if self.direction == 1:
+            self.image = self.images_right[self.index]
+        else:
+            self.image = self.images_left[self.index]
+
+
 def restart_game():
     global world, player, delivered, dead
 
     world = World(world_data)
     player = Courier(4 * tile_size, 20 * tile_size, 5.5, 5)
+
+    zombie = Zombie(25 * tile_size, 21 * tile_size, 5.5, 2, 10 * tile_size)
 
     delivered = False
     dead = False
@@ -316,12 +378,17 @@ while game_running:
         #Update Player Position
         player.update(world.tile_list, world.level_width)
 
+        zombie.update()
+
         #Acid collision
         for acid in world.acid_rects:
             if player.rect.colliderect(acid):
                 dead = True
                 run = False
                 break
+
+        #Zombie Collision
+        if player.rect.colliderect(zombie)
 
         #Collectible
         if world.collectible_rect is not None and player.rect.colliderect(world.collectible_rect):
@@ -391,7 +458,6 @@ while game_running:
     screen.blit(end_text, text_rect)
 
     # Restart button
-    # Restart PNG button
     restart_rect.center = (screen_width // 2, screen_height // 2)
 
     screen.blit(restart_img, restart_rect)
