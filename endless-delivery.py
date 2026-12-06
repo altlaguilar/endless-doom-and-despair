@@ -282,12 +282,20 @@ class Zombie(pygame.sprite.Sprite):
         self.direction = 1
 
         self.image = self.images_right[self.index]
+
         self.rect = self.image.get_rect()
-        self.rect.topleft = (x, y)
+
+        self.rect.width = int(self.rect.width * 0.5)
+        self.rect.height = int(self.rect.height * 0.7)
+
+        self.rect.midbottom = (x + self.image.get_width() // 2,
+                               y + self.image.get_height())
+
 
         self.start_x = x
         self.patrol_distance = patrol_distance
         self.speed = speed
+
 
     def update(self):
 
@@ -321,12 +329,13 @@ def restart_game():
     global world, player, zombie, delivered, dead
 
     world = World(world_data)
+
     player = Courier(4 * tile_size, 20 * tile_size, 5.5, 5)
 
-zombie = Zombie(12 * tile_size, 20 * tile_size, 5.5, 2, 10 * tile_size)
+    zombie = Zombie(12 * tile_size, 16 * tile_size, 5.5, 2, 10 * tile_size)
 
-delivered = False
-dead = False
+    delivered = False
+    dead = False
 
 
 world_data = [
@@ -350,15 +359,15 @@ world_data = [
     [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
     [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
     [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
-    [0,0,0,0,0,0,0,0,3,0,0,0,0,0,0,0,0,0,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
-    [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
-    [0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,4,0,0,0,0],
-    [1,2,2,1,1,2,1,2,1,1,1,1,2,0,0,0,0,0,0,0,0,0,0,0,0,2,1,2,2,1,2,2,2,1,2,5,5,5,5,5,5,1,2,2,1,1,2,1,1,2,1,2,1,1,1],
+    [0,0,0,0,0,0,0,0,3,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
+    [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
+    [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,4,0,0,0,0],
+    [1,2,2,1,1,2,1,2,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,1,2,2,1,2,2,2,1,2,5,5,5,5,5,5,5,2,1,1,2,1,1,2,1,2,1,1,1,1,1],
 ]
 
 world = World(world_data)
 player = Courier(4 * tile_size, 20 * tile_size, 5.5, 5)
-    
+zombie = Zombie(12 * tile_size, 16 * tile_size, 5.5, 2, 10 * tile_size)
 
 font = pygame.font.SysFont(None, 40)
 delivered = False
@@ -368,6 +377,7 @@ game_running = True
 
 game_running = True
 
+
 while game_running:
 
     run = True
@@ -375,19 +385,17 @@ while game_running:
     while run and game_running:
         clock.tick(FPS)
 
-        #Update Player Position
         player.update(world.tile_list, world.level_width)
-
         zombie.update()
 
-        #Acid collision
+        # Acid collision
         for acid in world.acid_rects:
             if player.rect.colliderect(acid):
                 dead = True
                 run = False
                 break
 
-        #Zombie Collision
+        # Zombie collision
         if player.rect.colliderect(zombie.rect):
             dead = True
             run = False
@@ -402,7 +410,7 @@ while game_running:
             delivered = True
             run = False
 
-        
+        #Camera
         camera_x = player.rect.centerx - screen_width // 2
         camera_x = max(0, min(camera_x, world.level_width - screen_width))
 
@@ -416,10 +424,18 @@ while game_running:
         screen.blit(bg_img, (bg_x, 0))
         screen.blit(bg_img_flip, (bg_x + screen_width, 0))
 
+        # Draw world and characters
         world.draw(camera_x)
-        screen.blit(zombie.image,(zombie.rect.x - camera_x, zombie.rect.y))
-        screen.blit(player.image, (player.rect.x - camera_x, player.rect.y))
-        
+
+        screen.blit(zombie.image, (
+            zombie.rect.centerx - zombie.image.get_width() // 2 - camera_x,
+            zombie.rect.bottom - zombie.image.get_height()
+        ))
+
+        screen.blit(player.image, (
+            player.rect.x - camera_x,
+            player.rect.y
+        ))
 
         # Status UI
         if delivered:
@@ -431,6 +447,7 @@ while game_running:
 
         screen.blit(status_text, (20, 20))
 
+        # Events
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
                 run = False
@@ -438,21 +455,20 @@ while game_running:
 
         pygame.display.update()
 
-    # Only show the end screen if the game is still running
     if not game_running:
         break
 
-    #Win screen
+    # End screen
     if delivered:
         screen.fill((0, 0, 0))
+        end_text = font.render("The Cure is Safe (¬ ´ཀ` )¬", True, (50, 220, 50))
 
-        end_text = font.render("The Cure is Safe (¬ ´ཀ` )¬",True,(50, 220, 50))
-
-    #Game Over screen
     elif dead:
         screen.fill((0, 0, 0))
+        end_text = font.render("You Are Dead (×_×;)", True, (255, 0, 0))
 
-        end_text = font.render("You Are Dead (×_×;)",True,(255, 0, 0))
+    else:
+        continue
 
     text_rect = end_text.get_rect(
         center=(screen_width // 2, screen_height // 2 - 80)
@@ -462,7 +478,6 @@ while game_running:
 
     # Restart button
     restart_rect.center = (screen_width // 2, screen_height // 2)
-
     screen.blit(restart_img, restart_rect)
 
     pygame.display.flip()
