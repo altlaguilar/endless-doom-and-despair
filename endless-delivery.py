@@ -50,6 +50,13 @@ class World:
         except FileNotFoundError:
             self.collectible_img = pygame.Surface((tile_size, tile_size))
             self.collectible_img.fill((255, 215, 0))
+
+#Coin Image
+        try: 
+             self.coin_img = pygame.image.load('img/Coin.png').convert_alpha()
+             self.coin_img = pygame.transform.scale(self.coin_img,(30,30))
+        except FileNotFoundError:
+            self.coin_img
 #Door Load in img
 
         try:
