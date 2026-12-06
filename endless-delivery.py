@@ -269,7 +269,7 @@ class Zombie(pygame.sprite.Sprite):
         self.counter = 0
 
         for num in range(1, 5):
-            img = pygame.image.load(f'img/Zombie/Walk/Walk{num}.png').convert_alpha()
+            img = pygame.image.load(f'img/Zombie/Walk{num}.png').convert_alpha()
 
             new_width = int(img.get_width() / scale_down)
             new_height = int(img.get_height() / scale_down)
@@ -318,15 +318,15 @@ class Zombie(pygame.sprite.Sprite):
 
 
 def restart_game():
-    global world, player, delivered, dead
+    global world, player, zombie, delivered, dead
 
     world = World(world_data)
     player = Courier(4 * tile_size, 20 * tile_size, 5.5, 5)
 
-    zombie = Zombie(25 * tile_size, 21 * tile_size, 5.5, 2, 10 * tile_size)
+zombie = Zombie(12 * tile_size, 20 * tile_size, 5.5, 2, 10 * tile_size)
 
-    delivered = False
-    dead = False
+delivered = False
+dead = False
 
 
 world_data = [
@@ -350,10 +350,10 @@ world_data = [
     [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
     [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
     [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
-    [0,0,0,0,0,0,0,0,3,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
+    [0,0,0,0,0,0,0,0,3,0,0,0,0,0,0,0,0,0,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
     [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
-    [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,4,0,0,0,0],
-    [1,2,2,1,1,2,1,2,2,1,1,1,2,1,1,2,1,1,1,1,2,1,2,1,2,2,1,2,2,1,2,2,2,1,2,5,5,5,5,5,5,1,2,2,1,1,2,1,1,2,1,2,1,1,1],
+    [0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,4,0,0,0,0],
+    [1,2,2,1,1,2,1,2,1,1,1,1,2,0,0,0,0,0,0,0,0,0,0,0,0,2,1,2,2,1,2,2,2,1,2,5,5,5,5,5,5,1,2,2,1,1,2,1,1,2,1,2,1,1,1],
 ]
 
 world = World(world_data)
@@ -388,7 +388,9 @@ while game_running:
                 break
 
         #Zombie Collision
-        if player.rect.colliderect(zombie)
+        if player.rect.colliderect(zombie.rect):
+            dead = True
+            run = False
 
         #Collectible
         if world.collectible_rect is not None and player.rect.colliderect(world.collectible_rect):
@@ -415,6 +417,7 @@ while game_running:
         screen.blit(bg_img_flip, (bg_x + screen_width, 0))
 
         world.draw(camera_x)
+        screen.blit(zombie.image,(zombie.rect.x - camera_x, zombie.rect.y))
         screen.blit(player.image, (player.rect.x - camera_x, player.rect.y))
         
 
