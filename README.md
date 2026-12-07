@@ -1,5 +1,8 @@
 # Endless Delivery
 
+GitHub: https://github.com/altlaguilar/endless-doom-and-despair.git
+MP4: https://youtu.be/-ssS2GeSvcI
+
 **The dead walk among the living.**
 
 *In this world, your only objective is to survive and carry out the last needed ingredient to create a cure that will spare humanity.*
